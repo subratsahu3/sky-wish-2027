@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sky Wish 2027</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Aesthetic Loading & Greeting Screen -->
+    <div class="loader-overlay" id="loaderOverlay" role="dialog" aria-modal="true" aria-label="Welcome to Sky Wish 2027">
+      <canvas id="loaderCanvas" class="loader-canvas" aria-hidden="true"></canvas>
+      <div class="loader-aura" aria-hidden="true"></div>
+      <div class="loader-card">
+        <div class="loader-greeting" id="loaderGreeting">Good evening</div>
+        <h1 class="loader-title">
+          Sky Wish <span class="loader-year">2027</span>
+        </h1>
+        <p class="loader-wish">
+          Warm your hands by the fire, look up at the stars, and release a wish for the year ahead.
+        </p>
+        <div class="loader-track" aria-hidden="true">
+          <div class="loader-fill" id="loaderFill"></div>
+        </div>
+        <div class="loader-status" id="loaderStatus">Preparing the night sky…</div>
+        <div class="loader-signature">— by your <span>Subrat</span></div>
+        <button class="loader-enter-btn" id="loaderEnterBtn">Enter Sky</button>
+      </div>
+    </div>
+
+    <canvas id="skyCanvas" aria-label="Interactive New Year night sky with floating lanterns"></canvas>
+
+    <!-- Hidden SVG Optical Water Refraction Filter -->
+    <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+      <defs>
+        <filter id="liquidRefract" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.028" numOctaves="2" seed="3" result="noise">
+            <animate attributeName="baseFrequency" dur="8s" values="0.018 0.028;0.026 0.018;0.018 0.028" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Minimal Top HUD -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-title">Sky Wish</div>
+        <div class="brand-year">2027</div>
+      </div>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <span class="cd-num" id="cdDays">00</span><span class="cd-unit">d</span>
+        <span class="cd-dot">·</span>
+        <span class="cd-num" id="cdHours">00</span><span class="cd-unit">h</span>
+        <span class="cd-dot">·</span>
+        <span class="cd-num" id="cdMins">00</span><span class="cd-unit">m</span>
+        <span class="cd-dot">·</span>
+        <span class="cd-num" id="cdSecs">00</span><span class="cd-unit">s</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="ghost-btn" id="fireworkShowBtn" title="Release fireworks" aria-label="Release fireworks">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
+          </svg>
+          <span>Fireworks</span>
+        </button>
+        <button class="ghost-btn" id="drawerToggleBtn" title="Your released wishes" aria-label="Your released wishes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h8M7 10h10M8 18h8M6 10c0 5 1 8 2 8h8c1 0 2-3 2-8s-1-4-2-4H8c-1 0-2 1-2 4z" />
+          </svg>
+          <span id="wishCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Subtle Bottom Composer -->
+    <section class="composer-wrap" aria-label="Release a New Year wish">
+      <p class="whisper-hint" id="whisperHint">Click sky or press Space for fireworks · Release a lantern to make your wish · <span class="hint-sig">by your Subrat</span></p>
+      <form class="composer" id="wishForm">
+        <input
+          type="text"
+          id="wishInput"
+          maxlength="140"
+          placeholder="Write a wish for the new year..."
+          required
+          autocomplete="off"
+        />
+        <span class="divider-v" aria-hidden="true"></span>
+        <input
+          type="text"
+          id="nameInput"
+          maxlength="28"
+          placeholder="Name (optional)"
+          autocomplete="off"
+        />
+        <div class="color-picker" role="radiogroup" aria-label="Lantern tone">
+          <button type="button" class="swatch active" data-color="amber" title="Warm Amber" style="--c:#f5b762"></button>
+          <button type="button" class="swatch" data-color="rose" title="Soft Rose" style="--c:#e98a9a"></button>
+          <button type="button" class="swatch" data-color="sky" title="Moonlight Blue" style="--c:#7cc4f2"></button>
+          <button type="button" class="swatch" data-color="emerald" title="Sage" style="--c:#79cfb2"></button>
+          <button type="button" class="swatch" data-color="violet" title="Dusk Violet" style="--c:#bda1f0"></button>
+        </div>
+        <button type="submit" class="release-btn">
+          Release
+        </button>
+      </form>
+    </section>
+
+    <!-- Wish Detail Card -->
+    <div class="wish-modal-backdrop hidden" id="wishModalBackdrop">
+      <article class="wish-card" id="wishCard" role="dialog" aria-modal="true" aria-label="Sky wish">
+        <button class="close-btn" id="closeWishModal" aria-label="Close">×</button>
+        <div class="card-lantern-dot" id="cardDot"></div>
+        <p class="card-message" id="cardMessage"></p>
+        <div class="card-meta">
+          <span id="cardAuthor"></span>
+          <span class="cd-dot">·</span>
+          <span id="cardTime"></span>
+        </div>
+        <div class="card-actions">
+          <button class="bless-btn" id="blessBtn" title="Send a blessing">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+            </svg>
+            <span id="cardBlessCount">0</span>
+          </button>
+          <button class="bless-btn" id="copyWishBtn" title="Copy wish text">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="copyWishLabel">Copy</span>
+          </button>
+          <button class="delete-wish-btn" id="deleteWishBtn">Remove</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Your Wishes Drawer -->
+    <aside class="drawer hidden" id="wishDrawer" aria-label="Your wishes">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-kicker">YOUR SKY</div>
+          <div class="drawer-title">Released Wishes</div>
+        </div>
+        <button class="close-btn" id="closeDrawerBtn" aria-label="Close">×</button>
+      </div>
+      <div class="drawer-list" id="drawerList"></div>
+      <div class="drawer-foot">
+        <button class="clear-btn hidden" id="clearAllBtn">Clear all wishes</button>
+      </div>
+    </aside>
+
+    <div class="toast hidden" id="toast" role="status"></div>
+
+    <!-- Midnight Happy New Year 2027 Celebration Overlay -->
+    <div class="ny-overlay hidden" id="nyOverlay" role="dialog" aria-modal="true" aria-label="Happy New Year 2027">
+      <div class="ny-card">
+        <div class="ny-kicker">MIDNIGHT HAS ARRIVED</div>
+        <h2 class="ny-title">
+          Happy New Year
+          <span class="ny-year">2027</span>
+        </h2>
+        <p class="ny-message">
+          May this new chapter bring warm light, calm strength, and every wish you released into the sky tonight.
+        </p>
+        <div class="ny-signature">— with warmth, by your <span>Subrat</span></div>
+        <div class="ny-actions">
+          <button class="release-btn" id="nyCelebrateBtn">Launch Fireworks</button>
+          <button class="ghost-btn" id="nyCloseBtn">Continue to Sky</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

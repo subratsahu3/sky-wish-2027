@@ -1,0 +1,8 @@
+# Unused alternate backdrop backups
+bg-aurora.jpg
+bg-mountains.jpg
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log
