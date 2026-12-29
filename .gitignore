@@ -6,3 +6,11 @@ bg-mountains.jpg
 .DS_Store
 Thumbs.db
 *.log
+
+# Security & cache hygiene
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+security-artifacts/
